@@ -391,6 +391,12 @@ type MinimalRelayOptions = {
 	messageId?: string
 	/** should we use group metadata cache, or fetch afresh from the server; default assumed to be "true" */
 	useCachedGroupMetadata?: boolean
+	/**
+	 * called right before the message is written to the socket, with nothing awaited in between.
+	 * Until it is called, nothing of the message has been sent; if it throws, the message is not sent,
+	 * the send rejects with what it threw and the signal key changes of the send are discarded.
+	 */
+	onDispatch?: () => void
 }
 
 export type MessageRelayOptions = MinimalRelayOptions & {

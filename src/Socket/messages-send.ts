@@ -624,7 +624,8 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 			additionalNodes,
 			useUserDevicesCache,
 			useCachedGroupMetadata,
-			statusJidList
+			statusJidList,
+			onDispatch
 		}: MessageRelayOptions
 	) => {
 		const meId = assertMeId(authState.creds)
@@ -699,6 +700,7 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 					content: binaryNodeContent
 				}
 				logger.debug({ msgId }, `sending newsletter message to ${jid}`)
+				onDispatch?.()
 				await sendNode(stanza)
 				return
 			}
@@ -1095,6 +1097,7 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 
 			logger.debug({ msgId }, `sending message to ${participants.length} devices`)
 
+			onDispatch?.()
 			await sendNode(stanza)
 
 			// Fire-and-forget: issue our token to the contact AFTER message send.
@@ -1407,7 +1410,8 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 					useCachedGroupMetadata: options.useCachedGroupMetadata,
 					additionalAttributes,
 					statusJidList: options.statusJidList,
-					additionalNodes
+					additionalNodes,
+					onDispatch: options.onDispatch
 				})
 				if (config.emitOwnEvents) {
 					process.nextTick(async () => {
